@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Intelligent Data Dictionary Management</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1>Intelligent Data Dictionary</h1>
+            <p id="workspaceSummary">No dataset loaded</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="loadSampleButton" type="button" aria-label="Load sample workspace">
+            <span class="button-icon" aria-hidden="true">S</span>
+            <span>Sample</span>
+          </button>
+          <button class="ghost-button" id="exportButton" type="button" aria-label="Export generated metadata">
+            <span class="button-icon" aria-hidden="true">E</span>
+            <span>Export</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workbench">
+        <aside class="source-panel" aria-label="Data sources">
+          <section class="panel-block">
+            <div class="panel-heading">
+              <h2>Sources</h2>
+              <span id="sourceCount">0</span>
+            </div>
+            <div class="source-list" id="sourceList"></div>
+          </section>
+
+          <section class="panel-block">
+            <div class="panel-heading">
+              <h2>Ingest</h2>
+            </div>
+            <label class="field-label" for="tableNameInput">Table name</label>
+            <input id="tableNameInput" class="text-input" type="text" value="customer_orders" autocomplete="off" />
+
+            <label class="field-label" for="fileInput">CSV file</label>
+            <input id="fileInput" class="file-input" type="file" accept=".csv,text/csv" />
+
+            <label class="field-label" for="dataInput">CSV or JSON rows</label>
+            <textarea id="dataInput" class="data-input" spellcheck="false"></textarea>
+
+            <div class="ingest-actions">
+              <button id="analyzeButton" class="primary-button" type="button">Analyze</button>
+              <button id="clearButton" class="icon-button" type="button" aria-label="Clear draft input" title="Clear draft input">
+                <span aria-hidden="true">X</span>
+              </button>
+            </div>
+            <p class="status-line" id="ingestStatus">Ready</p>
+          </section>
+        </aside>
+
+        <section class="dictionary-panel" aria-label="Generated dictionary">
+          <div class="dictionary-toolbar">
+            <div class="segmented-control" role="tablist" aria-label="Dictionary views">
+              <button class="segment is-active" data-view="columns" type="button" role="tab" aria-selected="true">Columns</button>
+              <button class="segment" data-view="quality" type="button" role="tab" aria-selected="false">Quality</button>
+              <button class="segment" data-view="preview" type="button" role="tab" aria-selected="false">Preview</button>
+              <button class="segment" data-view="lineage" type="button" role="tab" aria-selected="false">Lineage</button>
+              <button class="segment" data-view="relationships" type="button" role="tab" aria-selected="false">Relationships</button>
+              <button class="segment" data-view="insights" type="button" role="tab" aria-selected="false">Insights</button>
+              <button class="segment" data-view="sql" type="button" role="tab" aria-selected="false">SQL</button>
+              <button class="segment" data-view="updates" type="button" role="tab" aria-selected="false">Updates</button>
+            </div>
+            <div class="freshness-pill" id="freshnessPill">Waiting for data</div>
+          </div>
+
+          <div class="table-title-row">
+            <div>
+              <p class="eyebrow">Active dictionary</p>
+              <h2 id="activeTableTitle">No table selected</h2>
+            </div>
+            <div class="table-actions">
+              <label class="mini-field">
+                <span>Owner</span>
+                <input id="ownerInput" type="text" value="Data Steward" autocomplete="off" />
+              </label>
+              <label class="mini-field">
+                <span>Domain</span>
+                <select id="domainSelect">
+                  <option>Customer</option>
+                  <option>Finance</option>
+                  <option>Operations</option>
+                  <option>Product</option>
+                  <option>Risk</option>
+                </select>
+              </label>
+              <button id="certifyButton" class="ghost-button" type="button">Certify</button>
+              <div class="quality-score" id="qualityScore">
+                <span>--</span>
+                <small>Quality</small>
+              </div>
+            </div>
+          </div>
+
+          <div id="columnsView" class="view-pane is-visible">
+            <div class="column-controls">
+              <label class="search-field">
+                <span>Search columns</span>
+                <input id="columnSearchInput" type="search" placeholder="name, type, tag, definition..." autocomplete="off" />
+              </label>
+              <label class="filter-field">
+                <span>Type</span>
+                <select id="typeFilterSelect">
+                  <option value="all">All</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Risk</span>
+                <select id="riskFilterSelect">
+                  <option value="all">All</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+              <label class="toggle-field">
+                <input id="piiOnlyToggle" type="checkbox" />
+                <span>PII only</span>
+              </label>
+            </div>
+            <div class="metadata-grid" id="metadataGrid"></div>
+          </div>
+
+          <div id="qualityView" class="view-pane">
+            <div class="quality-layout">
+              <div class="quality-summary" id="qualitySummary"></div>
+              <div class="quality-rule-list" id="qualityRuleList"></div>
+            </div>
+          </div>
+
+          <div id="previewView" class="view-pane">
+            <div class="preview-wrap" id="previewTable"></div>
+          </div>
+
+          <div id="lineageView" class="view-pane">
+            <div class="lineage-canvas" id="lineageCanvas" aria-label="Lineage map"></div>
+          </div>
+
+          <div id="relationshipsView" class="view-pane">
+            <div class="relationship-list" id="relationshipList"></div>
+          </div>
+
+          <div id="insightsView" class="view-pane">
+            <div class="insight-layout">
+              <section>
+                <h3>Usage</h3>
+                <div id="usageInsights" class="insight-stack"></div>
+              </section>
+              <section>
+                <h3>Governance</h3>
+                <div id="governanceInsights" class="insight-stack"></div>
+              </section>
+            </div>
+          </div>
+
+          <div id="sqlView" class="view-pane">
+            <div class="sql-list" id="sqlList"></div>
+          </div>
+
+          <div id="updatesView" class="view-pane">
+            <div class="update-list" id="updateList"></div>
+          </div>
+        </section>
+
+        <aside class="agent-panel" aria-label="Data dictionary agent">
+          <section class="agent-card">
+            <div class="agent-header">
+              <div>
+                <p class="eyebrow">Agent</p>
+                <h2>Ask the data</h2>
+              </div>
+              <span id="agentPulse" class="agent-pulse" aria-label="Agent ready"></span>
+            </div>
+            <div class="prompt-chips" id="promptChips"></div>
+            <div class="conversation" id="conversation" aria-live="polite"></div>
+            <form class="agent-form" id="agentForm">
+              <input id="agentInput" class="agent-input" type="text" placeholder="Ask about columns, lineage, PII, usage..." autocomplete="off" />
+              <button class="primary-button" type="submit">Ask</button>
+            </form>
+          </section>
+
+          <section class="metrics-strip" aria-label="Workspace metrics">
+            <div>
+              <strong id="metricTables">0</strong>
+              <span>Tables</span>
+            </div>
+            <div>
+              <strong id="metricColumns">0</strong>
+              <span>Columns</span>
+            </div>
+            <div>
+              <strong id="metricFlags">0</strong>
+              <span>Flags</span>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
