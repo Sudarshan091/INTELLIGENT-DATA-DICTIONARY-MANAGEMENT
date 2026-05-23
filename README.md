@@ -1,5 +1,15 @@
 # Intelligent Data Dictionary Management
 
+![Intelligent Data Dictionary app screenshot](assets/app-screenshot.jpg)
+
+## Demo Screenshots
+
+![Ask the data agent demo](assets/demo-agent.jpg)
+
+![Masked dataset preview demo](assets/demo-preview.jpg)
+
+![Data lineage demo](assets/demo-lineage.jpg)
+
 A local browser app for profiling datasets and generating contextual metadata:
 
 - Column definitions, semantic types, risk flags, and quality indicators
